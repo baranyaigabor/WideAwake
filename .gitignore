@@ -1,0 +1,62 @@
+*.swp
+*.*~
+project.lock.json
+.DS_Store
+*.pyc
+nupkg/
+
+# Visual Studio Code
+.vscode
+
+# Rider
+.idea
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+build/
+bld/
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+msbuild.log
+msbuild.err
+msbuild.wrn
+
+# Visual Studio 2022
+.vs/
+
+# Swift / SwiftPM / Xcode
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.xcscmblueprint
+.swiftpm/xcode/
+*.dSYM
+*.dSYM.zip
+
+# Generated Xcode project (regenerated from project.yml via `make generate`)
+WideAwake.xcodeproj/
+
+# Code signing material and local secrets (see BUILD_AND_SIGN.md)
+*.p12
+*.mobileprovision
+*.cer
+*.certSigningRequest
+*.pem
+*.key
+.env
+.env.*
