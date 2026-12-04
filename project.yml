@@ -1,0 +1,182 @@
+name: WideAwake
+options:
+  bundleIdPrefix: com.local.wideawake
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "13.0"
+  xcodeVersion: "15.0"
+  minimumXcodeGenVersion: "2.38.0"
+  generateEmptyDirectories: true
+
+settingGroups:
+  common:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGNING_ALLOWED: "NO"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: "YES"
+    SWIFT_STRICT_CONCURRENCY: minimal
+
+settings:
+  groups: [common]
+  configs:
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      ENABLE_TESTABILITY: "YES"
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+      ENABLE_TESTABILITY: "NO"
+
+packages:
+  SharedKit:
+    path: Packages/SharedKit
+  ArgumentParser:
+    url: https://github.com/apple/swift-argument-parser
+    from: 1.3.0
+
+targets:
+  WideAwake:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/App
+        optional: true
+        excludes:
+          - Info.plist
+          - App.entitlements
+    dependencies:
+      - package: SharedKit
+        product: SharedKit
+      - target: HelperDaemon
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/HelperTools
+      - target: WideAwakeCLI
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+    settings:
+      base:
+        PRODUCT_NAME: WideAwake
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.wideawake.app
+        INFOPLIST_FILE: Sources/App/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_ENTITLEMENTS: Sources/App/App.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: "YES"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    postBuildScripts:
+      - name: Embed LaunchDaemon plist
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/Sources/HelperDaemon/LaunchDaemon.plist
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Library/LaunchDaemons/com.local.wideawake.helper.plist
+        script: |
+          set -euo pipefail
+          DESTINATION="${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/Library/LaunchDaemons"
+          SOURCE="${SRCROOT}/Sources/HelperDaemon/LaunchDaemon.plist"
+          mkdir -p "${DESTINATION}"
+          if [ -f "${SOURCE}" ]; then
+            cp "${SOURCE}" "${DESTINATION}/com.local.wideawake.helper.plist"
+          else
+            echo "warning: ${SOURCE} does not exist yet; the helper daemon will not be registrable."
+          fi
+
+  HelperDaemon:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Sources/HelperDaemon
+        optional: true
+        excludes:
+          - LaunchDaemon.plist
+          - Helper.entitlements
+    dependencies:
+      - package: SharedKit
+        product: SharedKit
+    settings:
+      base:
+        PRODUCT_NAME: com.local.wideawake.helper
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.wideawake.helper
+        CODE_SIGN_ENTITLEMENTS: Sources/HelperDaemon/Helper.entitlements
+        GENERATE_INFOPLIST_FILE: "YES"
+        CREATE_INFOPLIST_SECTION_IN_BINARY: "YES"
+        INFOPLIST_KEY_CFBundleName: WideAwakeHelper
+        SKIP_INSTALL: "YES"
+
+  WideAwakeCLI:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Sources/CLI
+        optional: true
+    dependencies:
+      - package: SharedKit
+        product: SharedKit
+      - package: ArgumentParser
+        product: ArgumentParser
+    settings:
+      base:
+        PRODUCT_NAME: wideawake
+        PRODUCT_MODULE_NAME: WideAwakeCLI
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.wideawake.cli
+        GENERATE_INFOPLIST_FILE: "YES"
+        CREATE_INFOPLIST_SECTION_IN_BINARY: "YES"
+        INFOPLIST_KEY_CFBundleName: wideawake
+        SKIP_INSTALL: "YES"
+
+  SharedKitTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/SharedKitTests
+    dependencies:
+      - package: SharedKit
+        product: SharedKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.wideawake.tests.sharedkit
+        GENERATE_INFOPLIST_FILE: "YES"
+
+  WideAwakeTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/WideAwakeTests
+        optional: true
+    dependencies:
+      - target: WideAwake
+      - package: SharedKit
+        product: SharedKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.wideawake.tests.app
+        GENERATE_INFOPLIST_FILE: "YES"
+
+schemes:
+  WideAwake:
+    build:
+      targets:
+        WideAwake: all
+        HelperDaemon: [run, archive]
+        WideAwakeCLI: [run, archive]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - SharedKitTests
+        - WideAwakeTests
+    profile:
+      config: Release
+    archive:
+      config: Release
