@@ -1,0 +1,11 @@
+{
+  "images" : [
+    { "filename" : "menubar_off_1x.png", "idiom" : "universal", "scale" : "1x" },
+    { "filename" : "menubar_off_2x.png", "idiom" : "universal", "scale" : "2x" },
+    { "filename" : "menubar_off_3x.png", "idiom" : "universal", "scale" : "3x" }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
