@@ -2,32 +2,27 @@
 #
 # Install with:
 #   brew tap baranyaigabor/wideawake https://github.com/baranyaigabor/WideAwake.git
-#   brew install --HEAD baranyaigabor/wideawake/wideawake
+#   brew install wideawake
 #
-# The formula builds only the CLI (the `WideAwakeCLI` target). The CLI talks to
-# the running WideAwake menu bar app through ~/Library/Application Support/WideAwake/control.sock,
-# so the app itself must be installed separately (see BUILD_AND_SIGN.md, section 4).
+# The formula builds only the CLI, using the root Package.swift. The CLI talks to
+# the running WideAwake menu bar app, which is installed separately
+# (see BUILD_AND_SIGN.md, section 4).
+#
+# To release a new version, update `revision` and `version` below.
 class Wideawake < Formula
-  desc "Command-line control for WideAwake, a keep-awake menu bar app for macOS"
+  desc "Command-line control for the WideAwake keep-awake menu bar app"
   homepage "https://github.com/baranyaigabor/WideAwake"
+  url "https://github.com/baranyaigabor/WideAwake.git",
+      revision: "d34cbacdfd375c3886105eee099302dcf2d2c264"
+  version "1.0.0"
   head "https://github.com/baranyaigabor/WideAwake.git", branch: "main"
 
-  depends_on xcode: ["15.0", :build]
-  depends_on "xcodegen" => :build
+  depends_on xcode: ["15.3", :build]
   depends_on macos: :ventura
 
   def install
-    system "xcodegen", "generate", "--spec", "project.yml"
-
-    xcodebuild "-project", "WideAwake.xcodeproj",
-               "-target", "WideAwakeCLI",
-               "-configuration", "Release",
-               "SYMROOT=#{buildpath}/build",
-               "CODE_SIGNING_ALLOWED=NO",
-               "CODE_SIGN_IDENTITY=-",
-               "build"
-
-    bin.install "build/Release/wideawake"
+    system "swift", "build", "--disable-sandbox", "--configuration", "release"
+    bin.install ".build/release/wideawake"
   end
 
   test do
