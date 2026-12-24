@@ -15,6 +15,7 @@ class Wideawake < Formula
   url "https://github.com/baranyaigabor/WideAwake.git",
       revision: "d34cbacdfd375c3886105eee099302dcf2d2c264"
   version "1.0.0"
+  license "MIT"
   head "https://github.com/baranyaigabor/WideAwake.git", branch: "main"
 
   depends_on xcode: ["15.3", :build]

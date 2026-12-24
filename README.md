@@ -12,6 +12,7 @@
     <img src="https://img.shields.io/badge/Swift-5.10%2B-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 5.10+" />
     <img src="https://img.shields.io/badge/Apple_Silicon_%26_Intel-Universal-17171A?style=for-the-badge" alt="Apple Silicon & Intel" />
     <img src="https://img.shields.io/badge/CLI-Homebrew_Ready-30D158?style=for-the-badge&logo=homebrew&logoColor=white" alt="Homebrew CLI" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License" /></a>
   </p>
 
   <p>
@@ -202,3 +203,9 @@ WideAwake/
 
 - **[BUILD_AND_SIGN.md](BUILD_AND_SIGN.md)** — Prerequisites, code signing, helper registration, CLI setup, and manual QA checklist.
 - **[SPEC.md](SPEC.md)** — Complete product specification, guard rules, and architecture notes.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
