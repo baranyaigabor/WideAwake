@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report a bug in the WideAwake app, privileged helper, or CLI.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please include as much context as possible so it can be reproduced cleanly.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start WideAwake in Closed-Lid + Online mode
+        2. ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected component
+      options:
+        - Menu Bar App (UI / Popover / Settings)
+        - Privileged Helper / pmset / Watchdog
+        - CLI (`wideawake`)
+        - Battery / Thermal Guards
+        - Trusted Wi-Fi / Process Triggers
+        - Webhooks (ntfy / Discord / Telegram)
+        - Build / Signing / Homebrew
+    validations:
+      required: true
+
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version & hardware
+      placeholder: "e.g., macOS 15.2 on MacBook Pro M3 Pro"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or CLI output
+      description: "Optional: output of `wideawake status --json`, `pmset -g | grep SleepDisabled`, or helper logs."
+      render: shell

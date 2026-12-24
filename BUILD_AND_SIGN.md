@@ -137,6 +137,7 @@ The repository doubles as a Homebrew tap (`Formula/wideawake.rb`):
 
 ```bash
 brew tap baranyaigabor/wideawake https://github.com/baranyaigabor/WideAwake.git
+brew trust --formula baranyaigabor/wideawake/wideawake
 brew install wideawake
 ```
 
