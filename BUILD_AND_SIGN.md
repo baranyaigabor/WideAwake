@@ -131,6 +131,19 @@ sudo ln -sf /Applications/WideAwake.app/Contents/Helpers/wideawake /usr/local/bi
 
 Remove it with `sudo rm /usr/local/bin/wideawake`. The CLI talks to the running app through `~/Library/Application Support/WideAwake/control.sock`, so the app must be running. Run `wideawake --help` to list the commands (`on`, `off`, `status`, `notify test`).
 
+### Installing the CLI with Homebrew
+
+The repository doubles as a Homebrew tap (`Formula/wideawake.rb`):
+
+```bash
+brew tap baranyaigabor/wideawake https://github.com/baranyaigabor/WideAwake.git
+brew install wideawake
+```
+
+This builds the CLI from the root `Package.swift`; it does not install the app. If `/usr/local/bin/wideawake` already links to the copy inside the app, that link may take precedence on your `PATH`.
+
+To release a new CLI version, update `revision` and `version` in the formula.
+
 ## 6. Manual QA checklist
 
 Run these checks on a signed build, installed in `/Applications`, with the helper approved. Use a Mac on AC power and keep a second machine or phone nearby for the network tests.
