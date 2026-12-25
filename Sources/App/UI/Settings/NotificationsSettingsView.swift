@@ -54,13 +54,11 @@ struct NotificationsSettingsView: View {
                 TestNotificationRow(coordinator: coordinator, channel: .ntfy)
             }
         }
-        .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: ntfy.isEnabled)
         .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: ntfy.authMethod)
     }
 
     private var discordSection: some View {
-        let isEnabled = coordinator.config.notifications.discord.isEnabled
-        return SettingsSection(
+        SettingsSection(
             title: "Discord",
             icon: .asset("BrandDiscord"),
             isOn: coordinator.binding(\.notifications.discord.isEnabled)
@@ -75,12 +73,10 @@ struct NotificationsSettingsView: View {
                 TestNotificationRow(coordinator: coordinator, channel: .discord)
             }
         }
-        .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: isEnabled)
     }
 
     private var telegramSection: some View {
-        let isEnabled = coordinator.config.notifications.telegram.isEnabled
-        return SettingsSection(
+        SettingsSection(
             title: "Telegram",
             icon: .asset("BrandTelegram"),
             isOn: coordinator.binding(\.notifications.telegram.isEnabled)
@@ -101,7 +97,6 @@ struct NotificationsSettingsView: View {
                 TestNotificationRow(coordinator: coordinator, channel: .telegram)
             }
         }
-        .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: isEnabled)
     }
 
     private var eventsSection: some View {
