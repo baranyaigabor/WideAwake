@@ -25,7 +25,6 @@ struct GuardsSettingsView: View {
         ) {
             SettingsToggleRow(
                 "Enable battery guard",
-                detail: "Protects the battery while the lid is closed.",
                 isOn: coordinator.binding(\.batteryGuard.isEnabled)
             )
             SettingsDivider()
@@ -50,7 +49,6 @@ struct GuardsSettingsView: View {
                 }
                 SettingsToggleRow(
                     "Restore on AC above threshold",
-                    detail: "Turns Low Power Mode off when plugged in and at or above \(rule.thresholdPercent)%.",
                     isOn: coordinator.binding(\.batteryGuard.restoresLowPowerModeOnACPower)
                 )
             }

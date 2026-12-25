@@ -90,7 +90,6 @@ struct NotificationsSettingsView: View {
                     .settingsField()
                 SettingsToggleRow(
                     "Silent messages",
-                    detail: "Delivers without a notification sound.",
                     isOn: coordinator.binding(\.notifications.telegram.isSilent)
                 )
                 TestNotificationRow(coordinator: coordinator, channel: .telegram)
@@ -101,7 +100,7 @@ struct NotificationsSettingsView: View {
 
     private var eventsSection: some View {
         let cooldown = coordinator.config.notifications.cooldownMinutes
-        return SettingsSection(title: "Events") {
+        return SettingsSection(title: "Events", icon: .symbol("bell.badge")) {
             ForEach(NotificationEventType.allCases, id: \.self) { type in
                 SettingsToggleRow(type.displayName, isOn: eventBinding(for: type))
             }
