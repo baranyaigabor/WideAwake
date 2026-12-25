@@ -80,15 +80,29 @@ private struct SettingsSectionIcon: View {
 }
 
 /// Titled card that groups related controls.
+///
+/// When `isOn` is passed, a switch sits right-aligned in the title row (titled with `title`),
+/// and the content and footnote are in the view tree only while it is on. An off card shows
+/// just its title row. Without `isOn` the card is a plain, always-expanded section.
 struct SettingsSection<Content: View>: View {
     private let title: String
     private let icon: SettingsIcon?
+    private let isOn: Binding<Bool>?
     private let footnote: String?
     private let content: Content
 
-    init(title: String, icon: SettingsIcon? = nil, footnote: String? = nil, @ViewBuilder content: () -> Content) {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(
+        title: String,
+        icon: SettingsIcon? = nil,
+        isOn: Binding<Bool>? = nil,
+        footnote: String? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
         self.title = title
         self.icon = icon
+        self.isOn = isOn
         self.footnote = footnote
         self.content = content()
     }
@@ -103,15 +117,26 @@ struct SettingsSection<Content: View>: View {
                     .font(.system(size: 11, weight: .bold))
                     .tracking(1)
                     .foregroundColor(SettingsPalette.secondaryText)
+                if let isOn {
+                    Spacer(minLength: 12)
+                    Toggle(title, isOn: isOn)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .tint(BadgeTone.green.color)
+                }
             }
-            VStack(alignment: .leading, spacing: 12) {
-                content
-            }
-            if let footnote {
-                Text(footnote)
-                    .font(.system(size: 11))
-                    .foregroundColor(SettingsPalette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+            if isOn?.wrappedValue ?? true {
+                VStack(alignment: .leading, spacing: 12) {
+                    content
+                }
+                .transition(SettingsMotion.reveal(reduceMotion: reduceMotion))
+                if let footnote {
+                    Text(footnote)
+                        .font(.system(size: 11))
+                        .foregroundColor(SettingsPalette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(SettingsMotion.reveal(reduceMotion: reduceMotion))
+                }
             }
         }
         .padding(16)

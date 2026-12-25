@@ -19,9 +19,11 @@ struct NotificationsSettingsView: View {
 
     private var ntfySection: some View {
         let ntfy = coordinator.config.notifications.ntfy
-        return SettingsSection(title: "ntfy", icon: .asset("BrandNtfy")) {
-            SettingsToggleRow("Enable ntfy", isOn: coordinator.binding(\.notifications.ntfy.isEnabled))
-            SettingsDivider()
+        return SettingsSection(
+            title: "ntfy",
+            icon: .asset("BrandNtfy"),
+            isOn: coordinator.binding(\.notifications.ntfy.isEnabled)
+        ) {
             Group {
                 TextField("Server URL, for example https://ntfy.sh", text: coordinator.binding(\.notifications.ntfy.serverURL))
                     .settingsField()
@@ -58,9 +60,11 @@ struct NotificationsSettingsView: View {
 
     private var discordSection: some View {
         let isEnabled = coordinator.config.notifications.discord.isEnabled
-        return SettingsSection(title: "Discord", icon: .asset("BrandDiscord")) {
-            SettingsToggleRow("Enable Discord", isOn: coordinator.binding(\.notifications.discord.isEnabled))
-            SettingsDivider()
+        return SettingsSection(
+            title: "Discord",
+            icon: .asset("BrandDiscord"),
+            isOn: coordinator.binding(\.notifications.discord.isEnabled)
+        ) {
             Group {
                 SecretFieldRow(
                     coordinator: coordinator,
@@ -76,9 +80,11 @@ struct NotificationsSettingsView: View {
 
     private var telegramSection: some View {
         let isEnabled = coordinator.config.notifications.telegram.isEnabled
-        return SettingsSection(title: "Telegram", icon: .asset("BrandTelegram")) {
-            SettingsToggleRow("Enable Telegram", isOn: coordinator.binding(\.notifications.telegram.isEnabled))
-            SettingsDivider()
+        return SettingsSection(
+            title: "Telegram",
+            icon: .asset("BrandTelegram"),
+            isOn: coordinator.binding(\.notifications.telegram.isEnabled)
+        ) {
             Group {
                 SecretFieldRow(
                     coordinator: coordinator,
