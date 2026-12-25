@@ -48,24 +48,62 @@ struct SettingsPage<Content: View>: View {
     }
 }
 
+/// Icon shown to the left of a section title.
+enum SettingsIcon {
+    /// SF Symbol name.
+    case symbol(String)
+    /// Template image name from the asset catalog.
+    case asset(String)
+}
+
+/// Renders a `SettingsIcon` at the size used in section headers.
+private struct SettingsSectionIcon: View {
+    let icon: SettingsIcon
+
+    var body: some View {
+        Group {
+            switch icon {
+            case .symbol(let name):
+                Image(systemName: name)
+                    .font(.system(size: 12, weight: .semibold))
+            case .asset(let name):
+                Image(name)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+            }
+        }
+        .foregroundColor(SettingsPalette.primaryText)
+        .frame(width: 16, height: 16)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Titled card that groups related controls.
 struct SettingsSection<Content: View>: View {
     private let title: String
+    private let icon: SettingsIcon?
     private let footnote: String?
     private let content: Content
 
-    init(title: String, footnote: String? = nil, @ViewBuilder content: () -> Content) {
+    init(title: String, icon: SettingsIcon? = nil, footnote: String? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
+        self.icon = icon
         self.footnote = footnote
         self.content = content()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title.uppercased())
-                .font(.system(size: 11, weight: .bold))
-                .tracking(1)
-                .foregroundColor(SettingsPalette.secondaryText)
+            HStack(alignment: .center, spacing: 7) {
+                if let icon {
+                    SettingsSectionIcon(icon: icon)
+                }
+                Text(title.uppercased())
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(1)
+                    .foregroundColor(SettingsPalette.secondaryText)
+            }
             VStack(alignment: .leading, spacing: 12) {
                 content
             }

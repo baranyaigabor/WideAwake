@@ -19,7 +19,7 @@ struct NotificationsSettingsView: View {
 
     private var ntfySection: some View {
         let ntfy = coordinator.config.notifications.ntfy
-        return SettingsSection(title: "ntfy") {
+        return SettingsSection(title: "ntfy", icon: .asset("BrandNtfy")) {
             SettingsToggleRow("Enable ntfy", isOn: coordinator.binding(\.notifications.ntfy.isEnabled))
             SettingsDivider()
             Group {
@@ -58,7 +58,7 @@ struct NotificationsSettingsView: View {
 
     private var discordSection: some View {
         let isEnabled = coordinator.config.notifications.discord.isEnabled
-        return SettingsSection(title: "Discord") {
+        return SettingsSection(title: "Discord", icon: .asset("BrandDiscord")) {
             SettingsToggleRow("Enable Discord", isOn: coordinator.binding(\.notifications.discord.isEnabled))
             SettingsDivider()
             Group {
@@ -76,7 +76,7 @@ struct NotificationsSettingsView: View {
 
     private var telegramSection: some View {
         let isEnabled = coordinator.config.notifications.telegram.isEnabled
-        return SettingsSection(title: "Telegram") {
+        return SettingsSection(title: "Telegram", icon: .asset("BrandTelegram")) {
             SettingsToggleRow("Enable Telegram", isOn: coordinator.binding(\.notifications.telegram.isEnabled))
             SettingsDivider()
             Group {
@@ -101,10 +101,7 @@ struct NotificationsSettingsView: View {
 
     private var eventsSection: some View {
         let cooldown = coordinator.config.notifications.cooldownMinutes
-        return SettingsSection(
-            title: "Events",
-            footnote: "Alerts of the same type are suppressed during the cooldown. Test messages ignore it."
-        ) {
+        return SettingsSection(title: "Events") {
             ForEach(NotificationEventType.allCases, id: \.self) { type in
                 SettingsToggleRow(type.displayName, isOn: eventBinding(for: type))
             }

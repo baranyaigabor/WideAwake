@@ -26,6 +26,7 @@ struct TriggersSettingsView: View {
         let networks = coordinator.config.trustedNetworks
         return SettingsSection(
             title: "Trusted Wi-Fi",
+            icon: .symbol("wifi.router"),
             footnote: "Closed-lid sessions only run on trusted networks and stop when the Mac leaves them."
         ) {
             SettingsToggleRow(
@@ -102,6 +103,7 @@ struct TriggersSettingsView: View {
         let triggers = coordinator.config.processTriggers
         return SettingsSection(
             title: "App & Process Monitoring",
+            icon: .symbol("app.badge.checkmark"),
             footnote: "A session starts when a monitored item launches and ends after the grace period once all have quit."
         ) {
             SettingsToggleRow(

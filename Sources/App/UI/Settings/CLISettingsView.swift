@@ -18,10 +18,7 @@ struct CLISettingsView: View {
     }
 
     private var helperSection: some View {
-        SettingsSection(
-            title: "Privileged Helper",
-            footnote: "The helper performs the root-level power changes that closed-lid sessions need. macOS asks for approval once."
-        ) {
+        SettingsSection(title: "Privileged Helper", icon: .symbol("lock.shield")) {
             SettingsRow("Status", detail: helperDetail) {
                 SettingsBadge(helperText, tone: helperTone)
             }
@@ -82,10 +79,7 @@ struct CLISettingsView: View {
     }
 
     private var commandLineSection: some View {
-        SettingsSection(
-            title: "Command Line Tool",
-            footnote: "Links wideawake into /usr/local/bin so you can control sessions from Terminal."
-        ) {
+        SettingsSection(title: "Command Line Tool", icon: .symbol("terminal")) {
             SettingsRow("Control socket", detail: "The command line tool talks to the running app through it.") {
                 SettingsBadge(
                     coordinator.isControlSocketRunning ? "Listening" : "Unavailable",
@@ -194,7 +188,7 @@ struct CLISettingsView: View {
 
     private var helperDetail: String? {
         switch coordinator.helperState {
-        case .connected: return "The helper is running and answers requests."
+        case .connected: return nil
         case .disconnected: return "The helper is registered but not reachable. WideAwake keeps retrying."
         case .requiresApproval: return "Approve WideAwake in System Settings under Login Items, then refresh."
         case .notRegistered: return "Register the helper to enable closed-lid sessions."

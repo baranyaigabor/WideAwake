@@ -21,7 +21,7 @@ struct GuardsSettingsView: View {
         let rule = coordinator.config.batteryGuard
         return SettingsSection(
             title: "Battery Guard",
-            footnote: "The rule is evaluated only while the Mac runs on battery power."
+            icon: .symbol("battery.75")
         ) {
             SettingsToggleRow(
                 "Enable battery guard",
@@ -32,10 +32,10 @@ struct GuardsSettingsView: View {
             Group {
                 SettingsRow("Trigger below") {
                     HStack(spacing: 10) {
+                        // No step: the doubleValue() binding already rounds to Int, so the value stays whole.
                         Slider(
                             value: coordinator.binding(\.batteryGuard.thresholdPercent).doubleValue(),
-                            in: Self.thresholdRange,
-                            step: 1
+                            in: Self.thresholdRange
                         )
                         .frame(width: 160)
                         Text("\(rule.thresholdPercent)%")
@@ -65,11 +65,10 @@ struct GuardsSettingsView: View {
         let rule = coordinator.config.thermalGuard
         return SettingsSection(
             title: "Thermal Guard",
-            footnote: "The threshold must persist for the whole sustain time before the action runs."
+            icon: .symbol("thermometer.medium")
         ) {
             SettingsToggleRow(
                 "Enable thermal guard",
-                detail: "Reacts when macOS reports sustained thermal pressure.",
                 isOn: coordinator.binding(\.thermalGuard.isEnabled)
             )
             SettingsDivider()
