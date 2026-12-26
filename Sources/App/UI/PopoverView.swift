@@ -74,6 +74,7 @@ struct PopoverView: View {
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .tint(Theme.Palette.active)
+                .withoutFocusHighlight()
         }
         .padding(Theme.Spacing.large)
     }
@@ -167,6 +168,7 @@ struct PopoverView: View {
                     .foregroundColor(Theme.Palette.textSecondary)
             }
             .buttonStyle(TactileButtonStyle(pressedScale: 0.90))
+            .withoutFocusHighlight()
             .help("Dismiss")
         }
         .padding(Theme.Spacing.medium)
@@ -243,6 +245,7 @@ private struct FooterIconButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(TactileButtonStyle(pressedScale: 0.92))
+        .withoutFocusHighlight()
         .help(helpText)
         .accessibilityLabel(helpText)
         .animation(Theme.Motion.animation(Theme.Motion.hover, reduceMotion: reduceMotion), value: isHovered)

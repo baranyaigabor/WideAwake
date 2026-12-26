@@ -61,6 +61,7 @@ private struct ModeRowView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(TactileButtonStyle(pressedScale: 0.985))
+        .withoutFocusHighlight()
         .padding(Theme.Spacing.medium)
         .card(isSelected: isSelected, isHovered: isHovered)
         .animation(Theme.Motion.animation(Theme.Motion.snappy, reduceMotion: reduceMotion), value: isSelected)
@@ -104,6 +105,8 @@ struct DurationSelectorView: View {
     @Namespace private var meridiemNamespace
     @FocusState private var isDurationFocused: Bool
     @State private var isCustomHovered = false
+    /// The last validation message, kept so the text stays in place while it collapses.
+    @State private var shownValidationMessage = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.small), count: 4)
@@ -126,19 +129,11 @@ struct DurationSelectorView: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 customDisclosure
-                    .zIndex(1)
-                if model.isCustomExpanded {
+                // The window follows the content's size, so the height itself has to animate. With a
+                // transition the window would jump to its final size and cut off or shift the menu.
+                CollapsibleContent(isExpanded: model.isCustomExpanded) {
                     customPanel
                         .padding(.top, Theme.Spacing.small)
-                        .transition(
-                            reduceMotion
-                                ? .opacity
-                                : .asymmetric(
-                                    insertion: .opacity.combined(with: .scale(scale: 0.98, anchor: .top)),
-                                    removal: .opacity
-                                )
-                        )
-                        .zIndex(0)
                 }
             }
         }
@@ -146,9 +141,7 @@ struct DurationSelectorView: View {
 
     private var customDisclosure: some View {
         Button {
-            withAnimation(Theme.Motion.animation(.easeInOut(duration: 0.16), reduceMotion: reduceMotion)) {
-                model.isCustomExpanded.toggle()
-            }
+            model.isCustomExpanded.toggle()
         } label: {
             HStack {
                 Text("Custom / Until")
@@ -166,7 +159,10 @@ struct DurationSelectorView: View {
                     .foregroundColor(Theme.Palette.textSecondary)
                     .rotationEffect(.degrees(model.isCustomExpanded ? 180 : 0))
                     .animation(
-                        Theme.Motion.animation(.easeInOut(duration: 0.16), reduceMotion: reduceMotion),
+                        Theme.Motion.animation(
+                            SettingsMotion.collapse(isExpanded: model.isCustomExpanded),
+                            reduceMotion: reduceMotion
+                        ),
                         value: model.isCustomExpanded
                     )
             }
@@ -176,22 +172,22 @@ struct DurationSelectorView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(TactileButtonStyle(pressedScale: 0.985))
+        .withoutFocusHighlight()
         .onHover { hovering in
             isCustomHovered = hovering
         }
     }
 
     private var customPanel: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             customStylePicker
+                .padding(.bottom, 10)
 
             HStack(spacing: Theme.Spacing.small) {
                 customInput
                 Button {
-                    withAnimation(Theme.Motion.animation(Theme.Motion.smooth, reduceMotion: reduceMotion)) {
-                        if model.applyCustomInput(now: Date()) {
-                            onDurationChange()
-                        }
+                    if model.applyCustomInput(now: Date()) {
+                        onDurationChange()
                     }
                 } label: {
                     Text("Apply")
@@ -205,23 +201,23 @@ struct DurationSelectorView: View {
                         )
                 }
                 .buttonStyle(TactileButtonStyle(pressedScale: 0.96))
+                .withoutFocusHighlight()
                 .keyboardShortcut(.defaultAction)
             }
 
-            if let message = model.validationMessage {
-                Text(message)
+            CollapsibleContent(isExpanded: model.validationMessage != nil) {
+                Text(shownValidationMessage)
                     .font(Theme.Fonts.caption)
                     .foregroundColor(Theme.Palette.critical)
                     .fixedSize(horizontal: false, vertical: true)
-                    .transition(.opacity)
+                    .padding(.top, 10)
             }
         }
         .padding(Theme.Spacing.medium)
         .card()
-        .animation(
-            Theme.Motion.animation(Theme.Motion.smooth, reduceMotion: reduceMotion),
-            value: model.validationMessage != nil
-        )
+        .onChange(of: model.validationMessage) { message in
+            if let message { shownValidationMessage = message }
+        }
     }
 
     private var customStylePicker: some View {
@@ -255,6 +251,7 @@ struct DurationSelectorView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .withoutFocusHighlight()
             }
         }
         .padding(3)
@@ -364,6 +361,7 @@ private struct CustomUntilTimeField: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .withoutFocusHighlight()
                 }
             }
             .padding(3)
@@ -417,6 +415,7 @@ private struct PresetChipView: View {
                 )
         }
         .buttonStyle(TactileButtonStyle(pressedScale: 0.95))
+        .withoutFocusHighlight()
         .onHover { hovering in
             isHovered = hovering
         }

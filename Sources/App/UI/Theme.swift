@@ -117,6 +117,17 @@ struct TactileButtonStyle: ButtonStyle {
 }
 
 extension View {
+    /// Keeps keyboard focus, and its blue ring, off a control of the menu. The first control would
+    /// otherwise be highlighted every time the menu opens.
+    @ViewBuilder
+    func withoutFocusHighlight() -> some View {
+        if #available(macOS 14, *) {
+            focusable(false).focusEffectDisabled()
+        } else {
+            focusable(false)
+        }
+    }
+
     /// Applies the card background, highlighted when selected or hovered.
     func card(isSelected: Bool = false, isHovered: Bool = false) -> some View {
         modifier(CardBackground(isSelected: isSelected, isHovered: isHovered))
