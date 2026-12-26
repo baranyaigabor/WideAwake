@@ -41,19 +41,24 @@ struct GeneralSettingsView: View {
     private var menuBarSection: some View {
         let isShown = coordinator.config.showInMenuBar
         return SettingsSection(title: "Menu bar", icon: .symbol("menubar.rectangle")) {
-            SettingsToggleRow(
-                "Show WideAwake in menu bar",
-                isOn: coordinator.binding(\.showInMenuBar)
-            )
-            SettingsDivider()
-            SettingsToggleRow(
-                "Show countdown in menu bar",
-                isOn: coordinator.binding(\.showCountdownInMenuBar)
-            )
-            .disabled(!isShown)
-            .opacity(isShown ? 1 : 0.45)
+            // The spacing is part of the collapsible content, so none is left over while it is hidden.
+            VStack(alignment: .leading, spacing: 0) {
+                SettingsToggleRow(
+                    "Show WideAwake in menu bar",
+                    isOn: coordinator.binding(\.showInMenuBar)
+                )
+                CollapsibleContent(isExpanded: isShown) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        SettingsDivider()
+                        SettingsToggleRow(
+                            "Show countdown in menu bar",
+                            isOn: coordinator.binding(\.showCountdownInMenuBar)
+                        )
+                    }
+                    .padding(.top, 12)
+                }
+            }
         }
-        .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: isShown)
     }
 
     private var keepAliveSection: some View {

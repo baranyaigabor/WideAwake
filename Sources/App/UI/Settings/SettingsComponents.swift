@@ -107,7 +107,7 @@ private struct CollapseLayout: Layout {
 /// Expands or collapses its content with an animated, clipped height.
 ///
 /// Collapsed content stays in the view tree, faded out and disabled and hidden from accessibility.
-private struct CollapsibleContent<Content: View>: View {
+struct CollapsibleContent<Content: View>: View {
     let isExpanded: Bool
     private let content: Content
 
