@@ -110,6 +110,7 @@ wideawake notify test
 
 ## 6. Menu Bar UI & Status Indicators
 - **Minimalist, high-contrast dark UI** (native SwiftUI `MenuBarExtra` popover), entirely in **English**.
+- **Icon:** an eye, open in the menu bar while a session is active and closed otherwise.
 - **Status Indicators:**
   - Gray: Inactive (default macOS sleep behavior).
   - Green: Active — Online / Closed-Lid or Standard mode running.
