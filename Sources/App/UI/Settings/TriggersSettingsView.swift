@@ -26,7 +26,7 @@ struct TriggersSettingsView: View {
         let networks = coordinator.config.trustedNetworks
         return SettingsSection(
             title: "Trusted Wi-Fi",
-            footnote: "Closed-lid sessions only run on trusted networks and stop when the Mac leaves them."
+            icon: .symbol("wifi.router")
         ) {
             SettingsToggleRow(
                 "Restrict to trusted networks",
@@ -56,7 +56,7 @@ struct TriggersSettingsView: View {
     private var locationRow: some View {
         let status = coordinator.locationPermissionStatus
         return VStack(alignment: .leading, spacing: 8) {
-            SettingsRow("Location access", detail: "macOS only reveals the network name with Location access.") {
+            SettingsRow("Location access") {
                 SettingsBadge(Self.locationText(for: status), tone: Self.locationTone(for: status))
             }
             Button("Grant Location Access") {
@@ -70,7 +70,7 @@ struct TriggersSettingsView: View {
     private func currentNetworkRow(networks: TrustedNetworksConfig) -> some View {
         let ssid = coordinator.telemetry.ssid
         let canAdd = ssid.map { !networks.ssids.contains($0) } ?? false
-        return SettingsRow("Current network", detail: ssid ?? "Network name unavailable") {
+        return SettingsRow("Current network", detail: ssid) {
             Button("Add Current SSID") {
                 if let ssid { addSSID(ssid) }
             }
@@ -102,7 +102,7 @@ struct TriggersSettingsView: View {
         let triggers = coordinator.config.processTriggers
         return SettingsSection(
             title: "App & Process Monitoring",
-            footnote: "A session starts when a monitored item launches and ends after the grace period once all have quit."
+            icon: .symbol("app.badge.checkmark")
         ) {
             SettingsToggleRow(
                 "Start sessions automatically",
@@ -118,7 +118,7 @@ struct TriggersSettingsView: View {
                         width: 170
                     )
                 }
-                SettingsRow("Grace period", detail: "Time to keep waking after the last item quits.") {
+                SettingsRow("Grace period") {
                     Stepper(
                         value: coordinator.binding(\.processTriggers.gracePeriodSeconds),
                         in: Self.graceRange,

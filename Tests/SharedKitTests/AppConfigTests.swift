@@ -119,4 +119,24 @@ final class AppConfigTests: XCTestCase {
         XCTAssertNil(HelperXPCInterface.decodeStatus(nil))
         XCTAssertNil(HelperXPCInterface.decodeStatus(Data("nope".utf8)))
     }
+
+    func testMissingShowInMenuBarKeyDecodesToTrue() throws {
+        let json = #"{"showCountdownInMenuBar":false,"launchAtLogin":true}"#
+
+        let config = try JSONDecoder().decode(AppConfig.self, from: Data(json.utf8))
+
+        XCTAssertTrue(config.showInMenuBar)
+        XCTAssertFalse(config.showCountdownInMenuBar)
+    }
+
+    func testHiddenMenuBarIconSurvivesRoundTrip() throws {
+        var config = AppConfig()
+        config.showInMenuBar = false
+
+        let data = try AppConfig.makeEncoder().encode(config)
+        let decoded = try JSONDecoder().decode(AppConfig.self, from: data)
+
+        XCTAssertFalse(decoded.showInMenuBar)
+        XCTAssertEqual(decoded, config)
+    }
 }

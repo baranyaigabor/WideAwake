@@ -6,8 +6,8 @@ This guide covers how to build WideAwake from source, run the test suites, sign 
 
 | Requirement | Notes |
 | --- | --- |
-| macOS 13.0 (Ventura) or newer | Deployment target of every target in `project.yml`. |
-| Xcode 15 or newer | Provides `xcodebuild`, the Swift toolchain and the macOS SDK. |
+| macOS 13.0 (Ventura) or newer | Deployment target of the app and its helper. The Control Center extension requires macOS 26. |
+| Xcode 26 or newer | Provides `xcodebuild`, the Swift toolchain and the macOS 26 SDK, which the Control Center extension is built with. |
 | [XcodeGen](https://github.com/yonaskolb/XcodeGen) | `brew install xcodegen`. Generates `WideAwake.xcodeproj` from `project.yml`. |
 | Apple ID added to Xcode | Only required for the signed build in section 4. A free personal team is sufficient for local use. |
 
@@ -51,6 +51,7 @@ After `make build`, `WideAwake.app` contains:
 ```
 WideAwake.app/Contents/
   MacOS/WideAwake
+  PlugIns/ControlCenterWidget.appex
   Helpers/wideawake
   Library/HelperTools/com.local.wideawake.helper
   Library/LaunchDaemons/com.local.wideawake.helper.plist
@@ -64,6 +65,7 @@ Check the daemon registration plist with `plutil -p WideAwake.app/Contents/Libra
 | Item | Value |
 | --- | --- |
 | App bundle identifier | `com.local.wideawake.app` |
+| Control Center extension bundle identifier | `com.local.wideawake.app.controls` |
 | Helper bundle identifier and launchd label | `com.local.wideawake.helper` |
 | XPC Mach service | `com.local.wideawake.helper.xpc` |
 | CLI name | `wideawake` |
@@ -119,6 +121,10 @@ Both the app and the helper must report the same `TeamIdentifier`. When the help
 When registration fails, run `sfltool dumpbtm | grep -i wideawake` to inspect the background task state, and `log show --last 5m --predicate 'subsystem == "com.local.wideawake.helper"'` for the helper's log output. The helper can be removed again from the app's Settings, or with `sudo launchctl bootout system/com.local.wideawake.helper`.
 
 Launch at login is a separate setting, handled by `SMAppService.mainApp` and also listed in Login Items.
+
+### 4.4 Control Center button (macOS 26+)
+
+The Control Center control is the `ControlCenterWidget.appex` extension in `Contents/PlugIns`. It opens the `wideawake://menu` URL with the containing app, so the control only appears for a signed build installed in `/Applications`. Add it under Control Center > Edit Controls > search "WideAwake".
 
 ## 5. Installing the `wideawake` CLI
 

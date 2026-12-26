@@ -18,8 +18,8 @@ struct GeneralSettingsView: View {
     }
 
     private var startupSection: some View {
-        SettingsSection(title: "Startup") {
-            SettingsRow("Launch at login", detail: "Opens WideAwake automatically when you log in.") {
+        SettingsSection(title: "Startup", icon: .symbol("power")) {
+            SettingsRow("Launch at login") {
                 Toggle("Launch at login", isOn: launchAtLoginBinding)
                     .labelsHidden()
                     .toggleStyle(.switch)
@@ -39,12 +39,25 @@ struct GeneralSettingsView: View {
     }
 
     private var menuBarSection: some View {
-        SettingsSection(title: "Menu bar") {
-            SettingsToggleRow(
-                "Show countdown in menu bar",
-                detail: "Displays the remaining time of a timed session next to the icon.",
-                isOn: coordinator.binding(\.showCountdownInMenuBar)
-            )
+        let isShown = coordinator.config.showInMenuBar
+        return SettingsSection(title: "Menu bar", icon: .symbol("menubar.rectangle")) {
+            // The spacing is part of the collapsible content, so none is left over while it is hidden.
+            VStack(alignment: .leading, spacing: 0) {
+                SettingsToggleRow(
+                    "Show WideAwake in menu bar",
+                    isOn: coordinator.binding(\.showInMenuBar)
+                )
+                CollapsibleContent(isExpanded: isShown) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        SettingsDivider()
+                        SettingsToggleRow(
+                            "Show countdown in menu bar",
+                            isOn: coordinator.binding(\.showCountdownInMenuBar)
+                        )
+                    }
+                    .padding(.top, 12)
+                }
+            }
         }
     }
 
@@ -53,7 +66,7 @@ struct GeneralSettingsView: View {
         let interval = coordinator.config.wifiKeepAlive.intervalSeconds
         return SettingsSection(
             title: "Wi-Fi Keep-Alive",
-            footnote: "Sends a lightweight ping to your router so the Wi-Fi link does not idle out while the lid is closed."
+            icon: .symbol("wifi")
         ) {
             SettingsToggleRow(
                 "Ping the router periodically",

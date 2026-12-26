@@ -108,6 +108,7 @@ public struct ProcessTriggersConfig: Codable, Equatable, Sendable {
 public struct AppConfig: Codable, Equatable, Sendable {
     public var lastProfile: SessionProfile
     public var launchAtLogin: Bool
+    public var showInMenuBar: Bool
     public var showCountdownInMenuBar: Bool
     public var wifiKeepAlive: WiFiKeepAliveConfig
     public var trustedNetworks: TrustedNetworksConfig
@@ -119,6 +120,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public init(
         lastProfile: SessionProfile = SessionProfile(),
         launchAtLogin: Bool = false,
+        showInMenuBar: Bool = true,
         showCountdownInMenuBar: Bool = true,
         wifiKeepAlive: WiFiKeepAliveConfig = WiFiKeepAliveConfig(),
         trustedNetworks: TrustedNetworksConfig = TrustedNetworksConfig(),
@@ -129,6 +131,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     ) {
         self.lastProfile = lastProfile
         self.launchAtLogin = launchAtLogin
+        self.showInMenuBar = showInMenuBar
         self.showCountdownInMenuBar = showCountdownInMenuBar
         self.wifiKeepAlive = wifiKeepAlive
         self.trustedNetworks = trustedNetworks
@@ -139,7 +142,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case lastProfile, launchAtLogin, showCountdownInMenuBar, wifiKeepAlive
+        case lastProfile, launchAtLogin, showInMenuBar, showCountdownInMenuBar, wifiKeepAlive
         case trustedNetworks, processTriggers, batteryGuard, thermalGuard, notifications
     }
 
@@ -150,6 +153,8 @@ public struct AppConfig: Codable, Equatable, Sendable {
             ?? defaults.lastProfile
         launchAtLogin = try container.decodeIfPresent(Bool.self, forKey: .launchAtLogin)
             ?? defaults.launchAtLogin
+        showInMenuBar = try container.decodeIfPresent(Bool.self, forKey: .showInMenuBar)
+            ?? defaults.showInMenuBar
         showCountdownInMenuBar = try container.decodeIfPresent(Bool.self, forKey: .showCountdownInMenuBar)
             ?? defaults.showCountdownInMenuBar
         wifiKeepAlive = try container.decodeIfPresent(WiFiKeepAliveConfig.self, forKey: .wifiKeepAlive)

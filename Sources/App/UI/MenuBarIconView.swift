@@ -2,7 +2,7 @@ import AppKit
 import SharedKit
 import SwiftUI
 
-/// Renders the custom toggle icon shown in the menu bar.
+/// Renders the eye icon shown in the menu bar: open while a session runs, closed otherwise.
 enum StatusIconRenderer {
     private static let iconSize = NSSize(width: 26, height: 15)
     private static let fallbackPointSize: CGFloat = 15

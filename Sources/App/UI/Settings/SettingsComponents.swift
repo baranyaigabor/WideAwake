@@ -48,24 +48,157 @@ struct SettingsPage<Content: View>: View {
     }
 }
 
+/// Icon shown to the left of a section title.
+enum SettingsIcon {
+    /// SF Symbol name.
+    case symbol(String)
+    /// Template image name from the asset catalog.
+    case asset(String)
+}
+
+/// Renders a `SettingsIcon` at the size used in section headers.
+private struct SettingsSectionIcon: View {
+    let icon: SettingsIcon
+
+    var body: some View {
+        Group {
+            switch icon {
+            case .symbol(let name):
+                Image(systemName: name)
+                    .font(.system(size: 12, weight: .semibold))
+            case .asset(let name):
+                Image(name)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+            }
+        }
+        .foregroundColor(SettingsPalette.primaryText)
+        .frame(width: 16, height: 16)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Clips its single child to an animated fraction of its natural height.
+private struct CollapseLayout: Layout {
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let size = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) else {
+            return .zero
+        }
+        return CGSize(width: size.width, height: max(0, size.height * progress))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(
+            at: bounds.origin,
+            anchor: .topLeading,
+            proposal: ProposedViewSize(width: bounds.width, height: nil)
+        )
+    }
+}
+
+/// Expands or collapses its content with an animated, clipped height.
+///
+/// Collapsed content stays in the view tree, faded out and disabled and hidden from accessibility.
+struct CollapsibleContent<Content: View>: View {
+    let isExpanded: Bool
+    private let content: Content
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(isExpanded: Bool, @ViewBuilder content: () -> Content) {
+        self.isExpanded = isExpanded
+        self.content = content()
+    }
+
+    var body: some View {
+        CollapseLayout(progress: isExpanded ? 1 : 0) {
+            content
+                .opacity(isExpanded ? 1 : 0)
+                .animation(SettingsMotion.collapseFade(isExpanded: isExpanded, reduceMotion: reduceMotion), value: isExpanded)
+        }
+        .padding(.horizontal, 4)
+        .clipped()
+        .padding(.horizontal, -4)      // leaves room for focus rings
+        .animation(reduceMotion ? nil : SettingsMotion.collapse(isExpanded: isExpanded), value: isExpanded)
+        .disabled(!isExpanded)
+        .accessibilityHidden(!isExpanded)
+    }
+}
+
 /// Titled card that groups related controls.
+///
+/// When `isOn` is passed, a switch sits right-aligned in the title row (titled with `title`).
+/// The content and footnote stay in the view tree while it is off, collapsed to zero height,
+/// faded out and disabled. An off card shows just its title row. Without `isOn` the card is a
+/// plain, always-expanded section.
 struct SettingsSection<Content: View>: View {
     private let title: String
+    private let icon: SettingsIcon?
+    private let isOn: Binding<Bool>?
     private let footnote: String?
     private let content: Content
 
-    init(title: String, footnote: String? = nil, @ViewBuilder content: () -> Content) {
+    init(
+        title: String,
+        icon: SettingsIcon? = nil,
+        isOn: Binding<Bool>? = nil,
+        footnote: String? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
         self.title = title
+        self.icon = icon
+        self.isOn = isOn
         self.footnote = footnote
         self.content = content()
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 7) {
+                if let icon {
+                    SettingsSectionIcon(icon: icon)
+                }
+                Text(title.uppercased())
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(1)
+                    .foregroundColor(SettingsPalette.secondaryText)
+                if let isOn {
+                    Spacer(minLength: 12)
+                    Toggle(title, isOn: isOn)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .tint(BadgeTone.green.color)
+                }
+            }
+            sectionBody
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(SettingsPalette.card))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(SettingsPalette.divider, lineWidth: 1))
+    }
+
+    @ViewBuilder
+    private var sectionBody: some View {
+        if let isOn {
+            CollapsibleContent(isExpanded: isOn.wrappedValue) {
+                bodyStack
+            }
+        } else {
+            bodyStack
+        }
+    }
+
+    private var bodyStack: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title.uppercased())
-                .font(.system(size: 11, weight: .bold))
-                .tracking(1)
-                .foregroundColor(SettingsPalette.secondaryText)
             VStack(alignment: .leading, spacing: 12) {
                 content
             }
@@ -76,10 +209,7 @@ struct SettingsSection<Content: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(SettingsPalette.card))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(SettingsPalette.divider, lineWidth: 1))
+        .padding(.top, 12)
     }
 }
 
@@ -159,6 +289,21 @@ enum SettingsMotion {
 
     static func reveal(reduceMotion: Bool) -> AnyTransition {
         reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top))
+    }
+
+    /// Height animation for a collapsible section. Opening is slightly slower than closing.
+    static func collapse(isExpanded: Bool) -> Animation {
+        isExpanded
+            ? .spring(response: 0.36, dampingFraction: 1)
+            : .spring(response: 0.28, dampingFraction: 1)
+    }
+
+    /// Fade for collapsible content. On open it waits for the height to start moving.
+    static func collapseFade(isExpanded: Bool, reduceMotion: Bool) -> Animation {
+        if reduceMotion { return reduced }
+        return isExpanded
+            ? .easeOut(duration: 0.20).delay(0.06)
+            : .easeOut(duration: 0.12)
     }
 }
 

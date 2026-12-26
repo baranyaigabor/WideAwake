@@ -19,9 +19,11 @@ struct NotificationsSettingsView: View {
 
     private var ntfySection: some View {
         let ntfy = coordinator.config.notifications.ntfy
-        return SettingsSection(title: "ntfy") {
-            SettingsToggleRow("Enable ntfy", isOn: coordinator.binding(\.notifications.ntfy.isEnabled))
-            SettingsDivider()
+        return SettingsSection(
+            title: "ntfy",
+            icon: .asset("BrandNtfy"),
+            isOn: coordinator.binding(\.notifications.ntfy.isEnabled)
+        ) {
             Group {
                 TextField("Server URL, for example https://ntfy.sh", text: coordinator.binding(\.notifications.ntfy.serverURL))
                     .settingsField()
@@ -52,15 +54,15 @@ struct NotificationsSettingsView: View {
                 TestNotificationRow(coordinator: coordinator, channel: .ntfy)
             }
         }
-        .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: ntfy.isEnabled)
         .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: ntfy.authMethod)
     }
 
     private var discordSection: some View {
-        let isEnabled = coordinator.config.notifications.discord.isEnabled
-        return SettingsSection(title: "Discord") {
-            SettingsToggleRow("Enable Discord", isOn: coordinator.binding(\.notifications.discord.isEnabled))
-            SettingsDivider()
+        SettingsSection(
+            title: "Discord",
+            icon: .asset("BrandDiscord"),
+            isOn: coordinator.binding(\.notifications.discord.isEnabled)
+        ) {
             Group {
                 SecretFieldRow(
                     coordinator: coordinator,
@@ -71,14 +73,14 @@ struct NotificationsSettingsView: View {
                 TestNotificationRow(coordinator: coordinator, channel: .discord)
             }
         }
-        .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: isEnabled)
     }
 
     private var telegramSection: some View {
-        let isEnabled = coordinator.config.notifications.telegram.isEnabled
-        return SettingsSection(title: "Telegram") {
-            SettingsToggleRow("Enable Telegram", isOn: coordinator.binding(\.notifications.telegram.isEnabled))
-            SettingsDivider()
+        SettingsSection(
+            title: "Telegram",
+            icon: .asset("BrandTelegram"),
+            isOn: coordinator.binding(\.notifications.telegram.isEnabled)
+        ) {
             Group {
                 SecretFieldRow(
                     coordinator: coordinator,
@@ -90,21 +92,16 @@ struct NotificationsSettingsView: View {
                     .settingsField()
                 SettingsToggleRow(
                     "Silent messages",
-                    detail: "Delivers without a notification sound.",
                     isOn: coordinator.binding(\.notifications.telegram.isSilent)
                 )
                 TestNotificationRow(coordinator: coordinator, channel: .telegram)
             }
         }
-        .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: isEnabled)
     }
 
     private var eventsSection: some View {
         let cooldown = coordinator.config.notifications.cooldownMinutes
-        return SettingsSection(
-            title: "Events",
-            footnote: "Alerts of the same type are suppressed during the cooldown. Test messages ignore it."
-        ) {
+        return SettingsSection(title: "Events", icon: .symbol("bell.badge")) {
             ForEach(NotificationEventType.allCases, id: \.self) { type in
                 SettingsToggleRow(type.displayName, isOn: eventBinding(for: type))
             }

@@ -1,5 +1,17 @@
 import AppKit
+import Combine
 import SwiftUI
+
+/// Mirrors `showInMenuBar` for the App body.
+///
+/// SwiftUI does not re-evaluate scenes when an app delegate publishes a change, so the App observes this
+/// object instead. It carries only this value, so the body does not run on every coordinator change.
+@MainActor
+final class MenuBarIconVisibility: ObservableObject {
+    static let shared = MenuBarIconVisibility()
+
+    @Published fileprivate(set) var isShown = true
+}
 
 /// Owns the coordinator and the menu bar click monitor, and restores every system setting before the app quits.
 @MainActor
@@ -8,8 +20,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     let coordinator = SessionCoordinator()
     private var settingsWindow: NSWindow?
+    /// The `MenuPanelController`, created on first use. Typed `Any?` because a stored property cannot carry
+    /// the macOS 26 availability of the controller.
+    private var menuPanelStorage: Any?
     private lazy var clickMonitor = StatusItemClickMonitor { [weak self] in
         self?.coordinator.toggleLastProfile()
+    }
+
+    override init() {
+        super.init()
+        coordinator.$config
+            .map(\.showInMenuBar)
+            .removeDuplicates()
+            .assign(to: &MenuBarIconVisibility.shared.$isShown)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -19,8 +42,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         clickMonitor.start()
     }
 
+    /// Opens `wideawake://menu`, sent by the Control Center button, and shows the menu in a panel of its own.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard #available(macOS 26, *),
+              urls.contains(where: { $0.scheme == "wideawake" && $0.host == "menu" }) else {
+            return
+        }
+        // At a cold launch the URL can arrive before applicationDidFinishLaunching has run.
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated { self?.showMenuPanel() }
+        }
+    }
+
+    @available(macOS 26, *)
+    private func showMenuPanel() {
+        closeMenuBarPopover()
+        menuPanelController().show()
+    }
+
+    @available(macOS 26, *)
+    private func menuPanelController() -> MenuPanelController {
+        if let controller = menuPanelStorage as? MenuPanelController {
+            return controller
+        }
+        let controller = MenuPanelController(coordinator: coordinator)
+        menuPanelStorage = controller
+        return controller
+    }
+
     func openSettingsWindow() {
         closeMenuBarPopover()
+        if #available(macOS 26, *) {
+            menuPanelController().close()
+        }
 
         let window: NSWindow
         if let existing = settingsWindow {
@@ -78,6 +132,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return nil
     }
 
+    /// The app lives in the menu bar, so closing the Settings window must not quit it.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return false
+    }
+
+    /// With the menu bar icon hidden, opening the app again is the only way back in. It shows the menu on
+    /// macOS 26+ and the Settings window otherwise. Opening it with the icon visible keeps the system behavior.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard !coordinator.config.showInMenuBar, !flag else { return true }
+        if #available(macOS 26, *) {
+            showMenuPanel()
+        } else {
+            openSettingsWindow()
+        }
+        return false
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         clickMonitor.stop()
         Task {
@@ -111,9 +182,18 @@ enum AppWindowActions {
 @main
 struct WideAwakeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @ObservedObject private var menuBarIcon = MenuBarIconVisibility.shared
+
+    /// The system sets this to false when the user Command-drags the icon out of the menu bar.
+    private var menuBarIconBinding: Binding<Bool> {
+        Binding(
+            get: { menuBarIcon.isShown },
+            set: { newValue in appDelegate.coordinator.updateConfig { $0.showInMenuBar = newValue } }
+        )
+    }
 
     var body: some Scene {
-        MenuBarExtra {
+        MenuBarExtra(isInserted: menuBarIconBinding) {
             PopoverView(coordinator: appDelegate.coordinator)
         } label: {
             MenuBarIconView(coordinator: appDelegate.coordinator)
