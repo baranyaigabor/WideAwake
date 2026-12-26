@@ -39,12 +39,21 @@ struct GeneralSettingsView: View {
     }
 
     private var menuBarSection: some View {
-        SettingsSection(title: "Menu bar", icon: .symbol("menubar.rectangle")) {
+        let isShown = coordinator.config.showInMenuBar
+        return SettingsSection(title: "Menu bar", icon: .symbol("menubar.rectangle")) {
+            SettingsToggleRow(
+                "Show WideAwake in menu bar",
+                isOn: coordinator.binding(\.showInMenuBar)
+            )
+            SettingsDivider()
             SettingsToggleRow(
                 "Show countdown in menu bar",
                 isOn: coordinator.binding(\.showCountdownInMenuBar)
             )
+            .disabled(!isShown)
+            .opacity(isShown ? 1 : 0.45)
         }
+        .animation(SettingsMotion.animation(SettingsMotion.smooth, reduceMotion: reduceMotion), value: isShown)
     }
 
     private var keepAliveSection: some View {

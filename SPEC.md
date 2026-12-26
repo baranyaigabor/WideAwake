@@ -119,6 +119,7 @@ wideawake notify test
   - Left click: Open popover (mode selector, timer presets, active Wi-Fi SSID, battery %, thermal state, active monitored processes).
   - Right click / Option + click: Instant toggle using the last used profile.
   - Control Center button (macOS 26+): a `ControlWidget` in the `ControlCenterWidget` extension. Pressing it runs `ShowMenuIntent`, which opens `wideawake://menu` with the containing app so the menu opens.
+  - Hidden icon: Settings › General › Menu bar can hide the menu bar icon. A hidden WideAwake is reached through the Control Center button (macOS 26+) or by opening the app again.
 
 ---
 

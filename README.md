@@ -85,6 +85,7 @@ WideAwake lives in your macOS menu bar with a high-contrast dark SwiftUI interfa
         <li>Minimalist dark <code>MenuBarExtra</code> popover with live battery, thermal, and SSID telemetry.</li>
         <li><strong>Left click:</strong> Open popover &nbsp;&middot;&nbsp; <strong>Right / Option-click:</strong> Instant toggle.</li>
         <li><strong>Control Center button:</strong> Opens the menu from Control Center (macOS 26+).</li>
+        <li>Settings &rsaquo; General &rsaquo; Menu bar can hide the icon. A hidden WideAwake opens from the Control Center button (macOS 26+) or by opening the app again.</li>
         <li>
           Status dot legend:<br />
           &#9898; <strong>Gray</strong> Inactive &nbsp;&middot;&nbsp;

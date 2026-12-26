@@ -19,8 +19,15 @@ final class MenuPanelController {
     }
 
     /// Opens the menu near where Control Center was: at the top right of the screen with the pointer.
+    /// If the menu is already open, only activates the app and brings the panel to the front. One
+    /// Control Center press can send both the reopen event and the URL, and recreating the panel
+    /// would make the menu flicker.
     func show() {
-        close()
+        if let panel {
+            NSApp.activate(ignoringOtherApps: true)
+            panel.makeKeyAndOrderFront(nil)
+            return
+        }
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? .main else { return }
 
         menuBarOwner = NSWorkspace.shared.menuBarOwningApplication
