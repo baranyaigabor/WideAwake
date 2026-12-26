@@ -84,6 +84,7 @@ WideAwake lives in your macOS menu bar with a high-contrast dark SwiftUI interfa
       <ul>
         <li>Minimalist dark <code>MenuBarExtra</code> popover with live battery, thermal, and SSID telemetry.</li>
         <li><strong>Left click:</strong> Open popover &nbsp;&middot;&nbsp; <strong>Right / Option-click:</strong> Instant toggle.</li>
+        <li><strong>Control Center button:</strong> Opens the menu from Control Center (macOS 26+).</li>
         <li>
           Status dot legend:<br />
           &#9898; <strong>Gray</strong> Inactive &nbsp;&middot;&nbsp;
@@ -120,7 +121,7 @@ flowchart LR
 
 Closed-lid mode requires a signed build so macOS accepts the `SMAppService` privileged helper daemon (a free personal Apple ID in Xcode is sufficient for local use).
 
-**Prerequisites:** macOS 13.0+, Xcode 15+, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+**Prerequisites:** macOS 13.0+, Xcode 26+ (the Control Center button is built with the macOS 26 SDK), and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```bash
 git clone https://github.com/baranyaigabor/WideAwake.git
@@ -147,6 +148,10 @@ brew tap baranyaigabor/wideawake https://github.com/baranyaigabor/WideAwake.git
 brew trust --formula baranyaigabor/wideawake/wideawake
 brew install wideawake
 ```
+
+### 3. Add the Control Center button *(macOS 26+)*
+
+The button is installed with the app, so run a signed build from `/Applications` first (see the [Build & Sign Guide](BUILD_AND_SIGN.md)). Then open **Control Center**, choose **Edit Controls**, search for **WideAwake**, and drag it into the list. Clicking it opens the WideAwake menu.
 
 ---
 
@@ -185,6 +190,7 @@ wideawake off
 WideAwake/
 ├── Sources/
 │   ├── App/                 # SwiftUI MenuBarExtra app, monitors, IPC server, webhooks
+│   ├── ControlCenterWidget/ # Control Center button (macOS 26+) that opens the menu
 │   ├── HelperDaemon/        # Root LaunchDaemon (SMAppService), XPC validator, crash watchdog
 │   └── CLI/                 # `wideawake` ArgumentParser CLI client
 ├── Packages/

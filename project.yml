@@ -48,9 +48,14 @@ targets:
         excludes:
           - Info.plist
           - App.entitlements
+      # An intent that brings the app forward has to be in the app as well as in the extension.
+      - Sources/ControlCenterWidget/ShowMenuIntent.swift
     dependencies:
       - package: SharedKit
         product: SharedKit
+      - target: ControlCenterWidget
+        embed: true
+        codeSign: true
       - target: HelperDaemon
         embed: true
         codeSign: true
@@ -113,6 +118,25 @@ targets:
         INFOPLIST_KEY_CFBundleName: WideAwakeHelper
         SKIP_INSTALL: "YES"
 
+  ControlCenterWidget:
+    type: app-extension
+    platform: macOS
+    # ControlWidget is only available from macOS 26; the app itself keeps its 13.0 deployment target.
+    deploymentTarget: "26.0"
+    sources:
+      - path: Sources/ControlCenterWidget
+        excludes:
+          - Info.plist
+          - ControlCenterWidget.entitlements
+    settings:
+      base:
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.wideawake.app.controls
+        INFOPLIST_FILE: Sources/ControlCenterWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_ENTITLEMENTS: Sources/ControlCenterWidget/ControlCenterWidget.entitlements
+        SKIP_INSTALL: "YES"
+
   WideAwakeCLI:
     type: tool
     platform: macOS
@@ -167,6 +191,7 @@ schemes:
     build:
       targets:
         WideAwake: all
+        ControlCenterWidget: [run, archive]
         HelperDaemon: [run, archive]
         WideAwakeCLI: [run, archive]
     run:

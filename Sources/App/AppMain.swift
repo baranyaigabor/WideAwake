@@ -8,6 +8,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     let coordinator = SessionCoordinator()
     private var settingsWindow: NSWindow?
+    /// The `MenuPanelController`, created on first use. Typed `Any?` because a stored property cannot carry
+    /// the macOS 26 availability of the controller.
+    private var menuPanelStorage: Any?
     private lazy var clickMonitor = StatusItemClickMonitor { [weak self] in
         self?.coordinator.toggleLastProfile()
     }
@@ -19,8 +22,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         clickMonitor.start()
     }
 
+    /// Opens `wideawake://menu`, sent by the Control Center button, and shows the menu in a panel of its own.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard #available(macOS 26, *),
+              urls.contains(where: { $0.scheme == "wideawake" && $0.host == "menu" }) else {
+            return
+        }
+        // At a cold launch the URL can arrive before applicationDidFinishLaunching has run.
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated { self?.showMenuPanel() }
+        }
+    }
+
+    @available(macOS 26, *)
+    private func showMenuPanel() {
+        closeMenuBarPopover()
+        menuPanelController().show()
+    }
+
+    @available(macOS 26, *)
+    private func menuPanelController() -> MenuPanelController {
+        if let controller = menuPanelStorage as? MenuPanelController {
+            return controller
+        }
+        let controller = MenuPanelController(coordinator: coordinator)
+        menuPanelStorage = controller
+        return controller
+    }
+
     func openSettingsWindow() {
         closeMenuBarPopover()
+        if #available(macOS 26, *) {
+            menuPanelController().close()
+        }
 
         let window: NSWindow
         if let existing = settingsWindow {

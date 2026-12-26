@@ -8,6 +8,8 @@ struct PopoverView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     @State private var isPulseActive = false
+    /// Set when shown in the Control Center panel, which has no SwiftUI dismiss.
+    var onClose: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -31,7 +33,12 @@ struct PopoverView: View {
         }
         .frame(width: Theme.popoverWidth)
         .background(Theme.Palette.background)
-        .background(PopoverWindowStabilizer())
+        .background {
+            // The stabilizer would register the Control Center panel as the menu bar popover.
+            if onClose == nil {
+                PopoverWindowStabilizer()
+            }
+        }
         .preferredColorScheme(.dark)
         .onAppear(perform: synchronizeModel)
         .onChange(of: coordinator.sessionState) { state in
@@ -175,7 +182,11 @@ struct PopoverView: View {
     private var footer: some View {
         HStack {
             FooterIconButton(systemImage: "gearshape", helpText: "Settings") {
-                dismiss()
+                if let onClose {
+                    onClose()
+                } else {
+                    dismiss()
+                }
                 DispatchQueue.main.async {
                     AppWindowActions.openSettings()
                 }
